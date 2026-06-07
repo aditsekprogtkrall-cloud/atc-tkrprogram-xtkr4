@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATC - TKR Program SMK Karya Bahana Mandiri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background-color 0.4s ease; }
+        .section-hidden { display: none !important; }
+        .block { display: block !important; }
+        .nav-btn.active { background-color: #1e293b; border-bottom: 3px solid #facc15; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <header class="bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <img src="https://iili.io/qY0WbnI.md.png" class="w-14 h-14 object-contain bg-white rounded-full p-1">
+                <div>
+                    <h1 class="text-xl font-extrabold uppercase leading-none">ATC - TKR PROGRAM</h1>
+                    <p class="text-xs text-blue-100 font-semibold mt-1">SMK Karya Bahana Mandiri</p>
+                </div>
+            </div>
+        </div>
+        <nav class="bg-slate-900 shadow-inner border-t border-slate-800 flex overflow-x-auto">
+            <button onclick="window.switchSection('beranda', this)" class="nav-btn active px-5 py-4 text-sm flex items-center gap-2"><i class="fas fa-home"></i> Beranda</button>
+            <button onclick="window.switchSection('jadwal-ukk', this)" class="nav-btn px-5 py-4 text-sm flex items-center gap-2"><i class="fas fa-calendar-alt"></i> Jadwal UKK</button>
+            <button onclick="window.switchSection('raport', this)" class="nav-btn px-5 py-4 text-sm flex items-center gap-2"><i class="fas fa-chart-bar"></i> Data Raport</button>
+        </nav>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-10">
+        <section id="beranda" class="space-y-12 block">
+            <div class="bg-blue-600 rounded-2xl shadow-xl p-8 text-white max-w-2xl mx-auto">
+                <h2 class="text-xl font-bold mb-4"><i class="fas fa-search mr-2"></i>Cek Jadwal Praktik Mandiri</h2>
+                <div class="flex gap-2">
+                    <input type="text" id="cekNamaSiswa" class="w-full p-3 rounded-lg text-gray-800" placeholder="Masukkan Nama Lengkap Anda...">
+                    <button onclick="window.cekJadwalSiswa()" class="bg-yellow-500 hover:bg-yellow-600 px-6 py-3 rounded-lg font-bold text-gray-900">Cek</button>
+                </div>
+                <div id="hasil-cek-jadwal" class="mt-6 p-4 bg-white/10 rounded-lg hidden text-sm leading-relaxed"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-8 max-w-6xl mx-auto border-t-8 border-green-600">
+                <h2 class="text-2xl font-black uppercase text-center mb-8">Jadwal Ujian Praktik Genap 2026 (X TKR 4)</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs border-collapse border border-gray-300 text-center">
+                        <thead class="bg-gray-100">
+                            <tr><th class="border p-2">NO</th><th class="border p-2">NAMA</th><th class="border p-2">SESI</th><th class="border p-2">WAKTU</th><th class="border p-2">PENGUJI</th></tr>
+                        </thead>
+                        <tbody id="tbody-praktik-x4"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section id="jadwal-ukk" class="section-hidden p-10 text-center bg-white rounded shadow italic">Data UKK 159 Siswa...</section>
+        <section id="raport" class="section-hidden p-10 text-center bg-white rounded shadow italic">Login Data Raport...</section>
+    </main>
+
+    <script>
+        const dataPraktikX4 = [
+            { no: 1, nama: "ABDUL HAFIZ", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 2, nama: "ADE RIZKI MAULANA", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 3, nama: "AGUS RAMDANI", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 4, nama: "AKMAL RIZKI AL FAATHIR", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 5, nama: "ANDHIKA HUTAMA WIJAYA", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 6, nama: "ARDI YANSAH", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 7, nama: "BAGAS OKTARA FAJRIANSYAH", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 8, nama: "DIAN PERMANA", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 9, nama: "ESA FERARI", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 10, nama: "FAHRY ARAFA", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 11, nama: "FAJAR MAULANA", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 12, nama: "FAREL PRASETYO", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 13, nama: "FARROS ABDUL HAFIZH", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 14, nama: "GEMA WIBOWO", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 15, nama: "GUNTUR DWI ANGGORO", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 16, nama: "IBNU GILANG RAMADHAN", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 17, nama: "IBNU SHAMSUN NAHAR", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 18, nama: "IRFAN NAWAWI", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 19, nama: "IZHAM RADAFA", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 20, nama: "JUSTIN FERNANDO", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 21, nama: "KENZA HERDIANTO", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 22, nama: "M. RAFFI SETIAWAN", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 23, nama: "M. REZA DWI SAPUTRA", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 24, nama: "MUHAMAD AKBAR", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 25, nama: "MUHAMAD DIKA", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 26, nama: "MUHAMAD RAFKI SAPUTRA", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 27, nama: "MUHAMMAD FAUZAN ARIF", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 28, nama: "MUHAMMAD PANJI DWI HESKA", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 29, nama: "MUHAMMAD REZA SETIAWAN", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 30, nama: "MUHAMMAD RIZDHAN FIRDAUS", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 31, nama: "PADLI DIMAS TIAR", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 32, nama: "RAFI ALVARO MILANO", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 33, nama: "RASYA PRADITTA", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 34, nama: "REFAN MAULANA", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 35, nama: "REZA FAHLEFI", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 36, nama: "RIZKI ADITIA RAMADAN", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 37, nama: "SAKTIAWAN", sesi: 3, waktu: "12.30 - 14.30", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 38, nama: "SEBASTIAN YUSUF", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 39, nama: "WAHYU HADI PRATAMA", sesi: 2, waktu: "10.00 - 12.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" },
+            { no: 40, nama: "ZAQI NUR ROFIK", sesi: 1, waktu: "07.00 - 09.00", penguji: "Adhitya Anugrah Rizki, S.T, Gr" }
+        ];
+
+        window.cekJadwalSiswa = function() {
+            const nama = document.getElementById('cekNamaSiswa').value.trim().toUpperCase();
+            const hasil = dataPraktikX4.find(s => s.nama.toUpperCase() === nama);
+            const div = document.getElementById('hasil-cek-jadwal');
+            div.classList.remove('hidden');
+            if(hasil) {
+                div.innerHTML = `<div id="kartu-jadwal" class="p-4 bg-white text-gray-800 rounded">
+                    <strong>Kartu Jadwal Praktik:</strong><br>
+                    Nama: ${hasil.nama}<br>Sesi: ${hasil.sesi}<br>Waktu: ${hasil.waktu}<br>Penguji: ${hasil.penguji}
+                </div>
+                <div class="mt-4 flex gap-2">
+                    <button onclick="window.downloadKartu('pdf')" class="bg-red-500 px-3 py-1 text-xs rounded font-bold">Download PDF</button>
+                    <button onclick="window.downloadKartu('jpg')" class="bg-green-500 px-3 py-1 text-xs rounded font-bold">Download JPG</button>
+                </div>`;
+            } else {
+                div.innerHTML = "Nama tidak ditemukan di database X TKR 4.";
+            }
+        }
+
+        window.downloadKartu = async (type) => {
+            const element = document.getElementById('kartu-jadwal');
+            const canvas = await html2canvas(element);
+            if(type === 'jpg') {
+                const link = document.createElement('a');
+                link.download = 'Jadwal_Praktik.jpg';
+                link.href = canvas.toDataURL('image/jpeg');
+                link.click();
+            } else {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF();
+                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, 180, 50);
+                pdf.save('Jadwal_Praktik.pdf');
+            }
+        }
+
+        window.onload = () => {
+            const tbody = document.getElementById('tbody-praktik-x4');
+            dataPraktikX4.forEach(s => {
+                tbody.innerHTML += `<tr><td class="border p-2">${s.no}</td><td class="border p-2">${s.nama}</td><td class="border p-2">${s.sesi}</td><td class="border p-2">${s.waktu}</td><td class="border p-2">${s.penguji}</td></tr>`;
+            });
+        }
+
+        window.switchSection = function(id, btn) {
+            document.querySelectorAll('main > section').forEach(s => s.classList.add('section-hidden'));
+            document.getElementById(id).classList.remove('section-hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
